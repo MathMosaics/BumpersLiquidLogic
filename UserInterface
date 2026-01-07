@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bumpers Liquid Logic</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .btn-font {
+            font-weight: 900;
+            text-transform: uppercase;
+            font-style: italic;
+            letter-spacing: -0.05em;
+        }
+
+        body, header, .theme-transition {
+            transition: all 0.5s ease;
+        }
+
+        .modal-animate-in {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .cadence-row {
+            border-bottom: 2px solid rgba(255,255,255,0.08);
+        }
+
+        .spirit-cadence-bubble {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 4px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-[#00ffbc] min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header id="app-header" class="bg-[#1e293b] p-4 pt-5 sticky top-0 z-50 rounded-b-[2rem] border-b border-black/20 shadow-2xl">
+        <div class="flex justify-between items-center mb-4 px-1">
+            <div class="flex items-start gap-2">
+                <div onclick="toggleLegendModal()" id="chalk-key" class="w-6 h-6 bg-blue-600 rounded-sm mt-1 cursor-pointer shadow-[inset_0_0_8px_rgba(0,0,0,0.6)] border border-blue-400/30 active:scale-90 transition-all flex items-center justify-center">
+                    <div class="w-3 h-3 bg-blue-400/20 rounded-full blur-[1px]"></div>
+                </div>
+                <div class="flex flex-col">
+                    <h1 id="brand-label" class="text-2xl font-black italic uppercase tracking-tighter leading-none text-[#d9ff00]">Bumpers</h1>
+                    <span id="brand-sub" class="text-[#00ffbc] font-black tracking-[0.3em] text-[9px] uppercase opacity-70">LIQUID LOGIC</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleThemeModal()" id="theme-btn" class="px-3 py-1 rounded-xl bg-white/5 border border-white/5 active:scale-95 transition-all text-[10px] btn-font text-[#00ffbc]">
+                    THEME
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3 max-w-sm mx-auto">
+            <button onclick="toggleSpiritModal()" id="spirit-btn" class="w-full py-3 px-6 rounded-2xl flex items-center justify-center border transition-all active:scale-95 shadow-lg gap-3 bg-[#00ffbc] text-black border-[#00ffbc]">
+                <i data-lucide="glass-water" class="w-[18px] text-black"></i>
+                <div class="flex items-center gap-2">
+                    <span id="spirit-btn-text" class="text-sm btn-font">Any Spirit</span>
+                    <i data-lucide="chevron-down" class="w-[14px] opacity-40"></i>
+                </div>
+            </button>
+
+            <div class="flex justify-center gap-1.5 w-full" id="category-container"></div>
+            <div class="flex justify-center items-center gap-2 py-0.5 overflow-x-auto no-scrollbar" id="pool-ball-container"></div>
+            <div class="flex justify-center gap-1 w-full overflow-x-auto no-scrollbar pb-0.5" id="flavor-container"></div>
+
+            <div class="relative group w-full flex items-center justify-center pb-1">
+                <div id="search-placeholder" class="absolute left-1/2 -translate-x-1/2 pointer-events-none flex items-center gap-2 transition-all">
+                    <i data-lucide="search" class="w-[14px] text-white/60"></i>
+                    <span class="text-white/70 text-[11px] btn-font">Search Logic...</span>
+                </div>
+                <input type="text" id="search-input" class="w-full bg-black/40 border border-white/10 rounded-2xl py-2.5 text-center text-sm btn-font focus:outline-none focus:border-[#00ffbc]/40 text-white transition-all placeholder-transparent">
+            </div>
+
+            <button onclick="toggleStockFilter()" id="stock-toggle" class="flex items-center justify-center gap-2 py-1 opacity-60 hover:opacity-100 transition-opacity">
+                <i data-lucide="clipboard-list" class="w-3 h-3 text-[#00ffbc]"></i>
+                <span id="stock-toggle-text" class="text-[9px] font-black italic uppercase text-white">Showing All Formulas</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="recipe-grid" class="flex-1 p-4 space-y-3 pb-24 max-w-sm mx-auto w-full"></main>
+
+    <!-- MODALS -->
+    <div id="legend-modal" class="hidden fixed inset-0 z-[400] bg-black/95 backdrop-blur-xl flex flex-col p-8 pt-12">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-white font-black text-3xl uppercase italic tracking-tighter leading-none underline decoration-blue-600 underline-offset-8">Table Rules</h2>
+            <button onclick="toggleLegendModal()" class="p-3 bg-white/5 rounded-xl"><i data-lucide="x" class="text-white"></i></button>
+        </div>
+        <div class="space-y-6">
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 rounded-full bg-yellow-400 border border-black/20 flex items-center justify-center"><div class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">1</div></div>
+                <p class="text-white/60 text-[10px] btn-font">Drink of the Day (Random)</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 rounded-full bg-orange-500 border border-black/20 flex items-center justify-center"><div class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">5</div></div>
+                <p class="text-white/60 text-[10px] btn-font">Admin: Add New Logic</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 rounded-full bg-[#800020] border border-black/20 flex items-center justify-center"><div class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">7</div></div>
+                <p class="text-white/60 text-[10px] btn-font">Sync: Bulk Load/Wipe</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white flex items-center justify-center shadow-lg"><div class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">9</div></div>
+                <p class="text-white/60 text-[10px] btn-font">Reset All Filters</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-[500] bg-[#0f172a] flex flex-col p-6 pt-12 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-white font-black text-3xl uppercase italic tracking-tighter leading-none">Logic Editor</h2>
+            <button onclick="toggleAdminModal()" class="p-4 bg-white/5 rounded-2xl"><i data-lucide="x" class="text-white"></i></button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="text-[10px] btn-font text-white/40 block mb-1">Recipe Name</label>
+                <input type="text" id="admin-name" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white btn-font" placeholder="E.G. LIQUID LUCK">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] btn-font text-white/40 block mb-1">Category</label>
+                    <select id="admin-category" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white text-[10px] font-black uppercase">
+                        <option value="Shooter">Shooter</option>
+                        <option value="Short">Short</option>
+                        <option value="Tall">Tall</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] btn-font text-white/40 block mb-1">Flavor</label>
+                    <select id="admin-flavor" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white text-[10px] font-black uppercase">
+                        <option value="Sweet">Sweet</option>
+                        <option value="Spicy">Spicy</option>
+                        <option value="Tangy">Tangy</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] btn-font text-white/40 block mb-2">Ingredients (JSON Array)</label>
+                <textarea id="admin-ingredients" class="w-full h-32 bg-black/40 border border-white/10 rounded-xl p-3 text-white font-mono text-[10px] no-scrollbar" placeholder='[{"item": "Vodka", "count": 1.25}]'></textarea>
+            </div>
+            <button onclick="saveSingleRecipe()" class="w-full py-4 bg-[#00ffbc] text-black font-black italic uppercase rounded-2xl active:scale-95 transition-all">Save to Cloud</button>
+        </div>
+    </div>
+
+    <!-- SYNC MODAL -->
+    <div id="sync-modal" class="hidden fixed inset-0 z-[500] bg-[#0f172a] flex flex-col p-6 pt-12">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-white font-black text-3xl uppercase italic tracking-tighter leading-none">Maintenance</h2>
+            <button onclick="toggleSyncModal()" class="p-4 bg-white/5 rounded-2xl"><i data-lucide="x" class="text-white"></i></button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+            <button onclick="setSyncMode('upload')" id="mode-upload" class="py-3 bg-[#00ffbc] text-black font-black text-[10px] rounded-xl border-2 border-[#00ffbc] uppercase italic">Wipe & Upload</button>
+            <button onclick="setSyncMode('add')" id="mode-add" class="py-3 bg-white/5 text-white/40 font-black text-[10px] rounded-xl border-2 border-transparent uppercase italic">Add to Existing</button>
+        </div>
+        <textarea id="sync-input" class="flex-1 bg-black/40 border border-white/10 rounded-2xl p-4 text-white text-xs font-mono focus:outline-none focus:border-[#00ffbc] no-scrollbar mb-4" placeholder="Paste JSON List here..."></textarea>
+        <button onclick="performCloudSync()" class="w-full py-4 bg-[#00ffbc] text-black font-black italic uppercase rounded-2xl active:scale-95 transition-all mb-3">Execute Sync</button>
+        <button onclick="confirmWipe()" class="w-full py-3 bg-red-600/20 text-red-500 text-[10px] btn-font border border-red-900/50 rounded-xl">Clear All Logic (Danger)</button>
+    </div>
+
+    <!-- SPIRIT MODAL -->
+    <div id="spirit-modal" class="hidden fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex flex-col p-6 pt-12">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-white font-black text-3xl uppercase italic tracking-tighter leading-none">Spirit Base</h2>
+            <button onclick="toggleSpiritModal()" class="p-4 bg-white/5 rounded-2xl"><i data-lucide="x" class="text-white"></i></button>
+        </div>
+        <div id="spirit-list" class="flex-1 space-y-3 overflow-y-auto"></div>
+    </div>
+
+    <!-- THEME MODAL -->
+    <div id="theme-modal" class="hidden fixed inset-0 z-[200] bg-black/95 backdrop-blur-xl flex flex-col p-6 pt-12">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-white font-black text-3xl uppercase italic tracking-tighter leading-none">Switch House</h2>
+            <button onclick="toggleThemeModal()" class="p-4 bg-white/5 rounded-2xl"><i data-lucide="x" class="text-white"></i></button>
+        </div>
+        <div id="theme-list" class="grid grid-cols-1 gap-4"></div>
+    </div>
+
+    <!-- RECIPE MODAL -->
+    <div id="recipe-modal" class="hidden fixed inset-0 z-[100] flex items-end bg-black/95 backdrop-blur-sm p-2">
+        <div id="recipe-card" class="w-full h-[92vh] rounded-[3rem] flex flex-col overflow-hidden border border-white/10 shadow-2xl bg-[#0f172a] transition-colors duration-500 modal-animate-in"></div>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[600] bg-black/80 flex items-center justify-center p-6 backdrop-blur-md">
+        <div class="bg-zinc-900 border border-red-500/50 rounded-[2rem] p-8 w-full max-w-xs text-center">
+            <h3 class="text-white font-black italic uppercase text-2xl mb-2">Purge Table?</h3>
+            <p class="text-white/60 text-xs mb-8">This will delete all recipes from the cloud.</p>
+            <div class="flex flex-col gap-2">
+                <button onclick="executeWipe()" class="w-full py-4 bg-red-600 text-white font-black uppercase italic rounded-xl">Wipe All</button>
+                <button onclick="closeConfirm()" class="w-full py-4 bg-white/5 text-white/40 font-black uppercase italic rounded-xl">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDocs, writeBatch, addDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+
+        // PLACE YOUR FULL LIST OF 45 RECIPES HERE
+        // This list will automatically load into the cloud the first time the app is run
+       const STARTER_KIT = [
+    // SHOOTERS
+    { id: "s1", name: "Apple Jack", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Jack Daniels", count: 0.75 }, { item: "Apple Pucker", count: 0.5 }] },
+    { id: "s2", name: "B-52", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Kahlua", count: 0.33 }, { item: "Baileys", count: 0.33 }, { item: "Grand Marnier", count: 0.33 }] },
+    { id: "s3", name: "Baby Stout", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Patron Incendio", count: 1.0 }, { item: "Baileys", count: "Float" }] },
+    { id: "s4", name: "Birthday Cake", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Citrus Vodka", count: 0.5 }, { item: "Frangelico", count: 0.5 }, { item: "Sugar Rim", count: "Rim" }, { item: "Lemon", count: "Squeeze" }] },
+    { id: "s5", name: "Blow Job", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Kahlua", count: 0.5 }, { item: "Baileys", count: 0.5 }, { item: "Whipped Cream", count: "Top" }] },
+    { id: "s6", name: "Buttery Nipple", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Butterscotch", count: 0.75 }, { item: "Baileys", count: 0.5 }] },
+    { id: "s7", name: "Duck Fart", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Kahlua", count: 0.5 }, { item: "Baileys", count: 0.5 }, { item: "Crown Royal", count: 0.5 }] },
+    { id: "s8", name: "Green Tea Shot", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Jameson", count: 0.5 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Sour Mix", count: 0.25 }, { item: "Starry", count: "Splash" }] },
+    { id: "s9", name: "Jolly Rancher", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Vodka", count: 0.5 }, { item: "Watermelon Pucker", count: 0.5 }, { item: "Sour Mix", count: "Splash" }] },
+    { id: "s10", name: "Kamikaze", category: "Shooter", flavor: "Tangy", method: "Shake", ingredients: [{ item: "Vodka", count: 0.75 }, { item: "Triple Sec", count: 0.25 }, { item: "Lime Juice", count: 0.25 }] },
+    { id: "s11", name: "Lemon Drop Shot", category: "Shooter", flavor: "Tangy", method: "Shake", ingredients: [{ item: "Citrus Vodka", count: 1.0 }, { item: "Sugar Rim", count: "Rim" }, { item: "Lemon", count: "Squeeze" }] },
+    { id: "s12", name: "Mexican Candy", category: "Shooter", flavor: "Spicy", method: "Shake", ingredients: [{ item: "Tequila", count: 1.0 }, { item: "Watermelon Pucker", count: 0.25 }, { item: "Hot Sauce", count: "Dash" }] },
+    { id: "s13", name: "Mind Eraser", category: "Shooter", flavor: "Sweet", method: "Build", ingredients: [{ item: "Kahlua", count: 0.75 }, { item: "Vodka", count: 0.75 }, { item: "Soda Water", count: "Top" }] },
+    { id: "s14", name: "Oatmeal Cookie", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Goldschlager", count: 0.33 }, { item: "Butterscotch", count: 0.33 }, { item: "Baileys", count: 0.33 }] },
+    { id: "s15", name: "Pineapple Upside Down", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Vanilla Vodka", count: 0.75 }, { item: "Pineapple Juice", count: 0.5 }, { item: "Grenadine", count: "Sink" }] },
+    { id: "s16", name: "Purple Hooter", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Vodka", count: 0.75 }, { item: "Chambord", count: 0.25 }, { item: "Sour Mix", count: "Splash" }] },
+    { id: "s17", name: "Red Headed Slut", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Jagermeister", count: 0.5 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Cranberry", count: "Splash" }] },
+    { id: "s18", name: "Royal Flush", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Crown Royal", count: 0.5 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Cranberry", count: "Splash" }] },
+    { id: "s19", name: "Scooby Snack", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Malibu", count: 0.5 }, { item: "Melon Liqueur", count: 0.5 }, { item: "Pineapple Juice", count: 0.25 }, { item: "Whipped Cream", count: "Mix" }] },
+    { id: "s20", name: "Surfer on Acid", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Jagermeister", count: 0.5 }, { item: "Malibu", count: 0.5 }, { item: "Pineapple Juice", count: 0.5 }] },
+    { id: "s21", name: "Washington Apple", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Crown Royal", count: 0.5 }, { item: "Apple Pucker", count: 0.5 }, { item: "Cranberry", count: "Splash" }] },
+    { id: "s22", name: "White Gummy Bear", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Raspberry Vodka", count: 0.5 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Sour Mix", count: 0.25 }, { item: "Starry", count: "Splash" }] },
+    { id: "s23", name: "Woo Woo", category: "Shooter", flavor: "Sweet", method: "Shake", ingredients: [{ item: "Vodka", count: 0.5 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Cranberry", count: "Splash" }] },
+
+    // SHORTS / ROCKS
+    { id: "h1", name: "Amaretto Sour", category: "Short", flavor: "Sweet", method: "Build", ingredients: [{ item: "Amaretto", count: 1.25 }, { item: "Sour Mix", count: "Top" }] },
+    { id: "h2", name: "Black Russian", category: "Short", flavor: "Sweet", method: "Build", ingredients: [{ item: "Vodka", count: 1.25 }, { item: "Kahlua", count: 0.5 }] },
+    { id: "h3", name: "Cosmopolitan", category: "Short", flavor: "Tangy", method: "Shake", ingredients: [{ item: "Vodka", count: 1.25 }, { item: "Triple Sec", count: 0.25 }, { item: "Lime Juice", count: 0.25 }, { item: "Cranberry", count: "Splash" }] },
+    { id: "h4", name: "Margarita", category: "Short", flavor: "Tangy", method: "Shake", ingredients: [{ item: "Tequila", count: 1.25 }, { item: "Triple Sec", count: 0.25 }, { item: "Lime Juice", count: 0.5 }, { item: "Sour Mix", count: "Top" }] },
+    { id: "h5", name: "Negroni", category: "Short", flavor: "Spicy", method: "Build", ingredients: [{ item: "Gin", count: 0.75 }, { item: "Campari", count: 0.75 }, { item: "Sweet Vermouth", count: 0.75 }] },
+    { id: "h6", name: "Old Fashioned", category: "Short", flavor: "Spicy", method: "Build", ingredients: [{ item: "Bourbon", count: 1.25 }, { item: "Simple Syrup", count: 0.25 }, { item: "Bitters", count: "3 Dashes" }] },
+    { id: "h7", name: "White Russian", category: "Short", flavor: "Sweet", method: "Build", ingredients: [{ item: "Vodka", count: 1.0 }, { item: "Kahlua", count: 0.5 }, { item: "Milk/Cream", count: "Top" }] },
+
+    // TALLS / MIXED
+    { id: "t1", name: "Adios Motherfucker", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Vodka", count: 0.25 }, { item: "Gin", count: 0.25 }, { item: "Rum", count: 0.25 }, { item: "Tequila", count: 0.25 }, { item: "Blue Curacao", count: 0.25 }, { item: "Sour Mix", count: "Top" }] },
+    { id: "t2", name: "Bahama Mama", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Rum", count: 0.75 }, { item: "Malibu", count: 0.5 }, { item: "Orange Juice", count: "1.0" }, { item: "Pineapple Juice", count: "1.0" }, { item: "Grenadine", count: "Splash" }] },
+    { id: "t3", name: "Bay Breeze", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Vodka", count: 1.25 }, { item: "Cranberry", count: "2.0" }, { item: "Pineapple Juice", count: "1.0" }] },
+    { id: "t4", name: "Blue Hawaiian", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Rum", count: 1.0 }, { item: "Blue Curacao", count: 0.5 }, { item: "Pineapple Juice", count: "Top" }] },
+    { id: "t5", name: "Dark 'N' Stormy", category: "Tall", flavor: "Spicy", method: "Build", ingredients: [{ item: "Dark Rum", count: 1.5 }, { item: "Ginger Beer", count: "Top" }, { item: "Lime", count: "Garnish" }] },
+    { id: "t6", name: "Long Island Ice Tea", category: "Tall", flavor: "Tangy", method: "Build", ingredients: [{ item: "Vodka", count: 0.25 }, { item: "Gin", count: 0.25 }, { item: "Rum", count: 0.25 }, { item: "Tequila", count: 0.25 }, { item: "Triple Sec", count: 0.25 }, { item: "Sour Mix", count: "Top" }, { item: "Pepsi", count: "Splash" }] },
+    { id: "t7", name: "Lynchburg Lemonade", category: "Tall", flavor: "Tangy", method: "Build", ingredients: [{ item: "Jack Daniels", count: 1.25 }, { item: "Triple Sec", count: 0.25 }, { item: "Sour Mix", count: "Top" }, { item: "Starry", count: "Splash" }] },
+    { id: "t8", name: "Mai Tai", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Rum", count: 1.25 }, { item: "Triple Sec", count: 0.25 }, { item: "Orange Juice", count: "1.0" }, { item: "Pineapple Juice", count: "1.0" }, { item: "Grenadine", count: "Splash" }] },
+    { id: "t9", name: "Moscow Mule", category: "Tall", flavor: "Tangy", method: "Build", ingredients: [{ item: "Vodka", count: 1.25 }, { item: "Lime Juice", count: "Splash" }, { item: "Ginger Beer", count: "Top" }] },
+    { id: "t10", name: "Sex on the Beach", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Vodka", count: 0.75 }, { item: "Peach Schnapps", count: 0.5 }, { item: "Orange Juice", count: "1.0" }, { item: "Cranberry", count: "1.0" }] },
+    { id: "t11", name: "Tequila Sunrise", category: "Tall", flavor: "Sweet", method: "Build", ingredients: [{ item: "Tequila", count: 1.25 }, { item: "Orange Juice", count: "Top" }, { item: "Grenadine", count: "Sink" }] },
+    { id: "t12", name: "Tom Collins", category: "Tall", flavor: "Tangy", method: "Build", ingredients: [{ item: "Gin", count: 1.25 }, { item: "Sour Mix", count: "2.0" }, { item: "Soda Water", count: "Top" }] }
+];
+
+        const IN_STOCK = ["Jameson", "Jack Daniels", "Crown Royal", "Vodka", "Citrus Vodka", "Vanilla Vodka", "Tequila", "Rum", "Malibu", "Gin", "Bourbon", "Dark Rum", "Light Rum", "Kahlua", "Baileys", "Grand Marnier", "Triple Sec", "Midori", "Jagermeister", "Chambord", "Frangelico", "Amaretto", "Blue Curacao", "Peach Schnapps", "Apple Pucker", "Watermelon Pucker", "Butterscotch Schnapps", "Goldschlager", "Campari", "Sweet Vermouth", "Patron Incendio", "Apricot Brandy", "Orange Juice", "Pineapple Juice", "Cranberry", "Cranberry Juice", "Lime Juice", "Sour Mix", "Zing Zang", "Pepsi", "Starry", "Red Bull", "Ginger Beer", "Soda Water", "Simple Syrup", "Grenadine", "Bitters", "Cream", "Whipped Cream", "Hot Sauce", "Sugar Rim", "Lemon", "Lime", "Sour"];
+
+        const THEMES = {
+            bumpers: { bg: 'bg-[#0f172a]', headerBg: 'bg-[#1e293b]', primary: 'bg-[#00ffbc]', text: 'text-[#00ffbc]', drinkName: 'text-[#d9ff00]', label: 'Bumpers', pillActive: 'bg-[#00ffbc] text-black border-[#00ffbc]' },
+            crimson: { bg: 'bg-zinc-950', headerBg: 'bg-zinc-900', primary: 'bg-red-700', text: 'text-red-600', drinkName: 'text-white', label: 'Alabama', pillActive: 'bg-red-700 text-white border-red-500' },
+            auburn: { bg: 'bg-[#03081a]', headerBg: 'bg-[#050e2b]', primary: 'bg-[#f26522]', text: 'text-[#f26522]', drinkName: 'text-white', label: 'Auburn', pillActive: 'bg-[#f26522] text-white border-[#f26522]' }
+        };
+
+        const SPIRIT_TYPES = ["Vodka", "Tequila", "Rum", "Whiskey", "Gin", "Bourbon", "Jameson", "Jack Daniels", "Crown", "Patron", "Malibu", "Schnapps", "Pucker", "Midori", "Jagermeister", "Kahlua", "Baileys", "Triple Sec", "Cointreau", "Grand Marnier", "Amaretto", "Curacao", "Brandy"];
+
+        let currentState = { 
+            recipes: [], 
+            searchQuery: '', 
+            activeCategory: 'ALL', 
+            flavorFilter: 'ANY', 
+            spiritFilter: 'ANY', 
+            activeTheme: 'bumpers', 
+            onlyInStock: false, 
+            user: null,
+            syncMode: 'upload' 
+        };
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bumpers-logic-huntsville'; // Specific ID for your instance
+
+        const els = {
+            header: document.getElementById('app-header'), brandLabel: document.getElementById('brand-label'), brandSub: document.getElementById('brand-sub'),
+            themeBtn: document.getElementById('theme-btn'), spiritBtn: document.getElementById('spirit-btn'), spiritBtnText: document.getElementById('spirit-btn-text'),
+            categoryContainer: document.getElementById('category-container'), poolBallContainer: document.getElementById('pool-ball-container'),
+            flavorContainer: document.getElementById('flavor-container'), searchInput: document.getElementById('search-input'),
+            searchPlaceholder: document.getElementById('search-placeholder'), recipeGrid: document.getElementById('recipe-grid'),
+            spiritModal: document.getElementById('spirit-modal'), themeModal: document.getElementById('theme-modal'),
+            recipeModal: document.getElementById('recipe-modal'), recipeCard: document.getElementById('recipe-card'),
+            stockToggleText: document.getElementById('stock-toggle-text'), 
+            legendModal: document.getElementById('legend-modal'),
+            adminModal: document.getElementById('admin-modal'), syncModal: document.getElementById('sync-modal'), 
+            syncInput: document.getElementById('sync-input'), confirmModal: document.getElementById('confirm-modal'),
+            modeUpload: document.getElementById('mode-upload'), modeAdd: document.getElementById('mode-add')
+        };
+
+        function getCadence(oz) {
+            const count = Math.round(oz / 0.25);
+            if (count <= 0) return "";
+            let steps = [];
+            for (let i = 1; i <= Math.ceil(count/2); i++) {
+                steps.push(i);
+                if (steps.length < count) steps.push("&");
+            }
+            return steps.join('-') + " (Stop)";
+        }
+
+        window.toggleLegendModal = () => els.legendModal.classList.toggle('hidden');
+        window.toggleAdminModal = () => els.adminModal.classList.toggle('hidden');
+        window.toggleSyncModal = () => els.syncModal.classList.toggle('hidden');
+        
+        window.toggleThemeModal = () => {
+            els.themeModal.classList.toggle('hidden');
+            document.getElementById('theme-list').innerHTML = Object.keys(THEMES).map(k => `
+                <button onclick="setTheme('${k}')" class="p-8 rounded-[2rem] border border-white/5 bg-white/5 text-left active:scale-95 transition-all">
+                    <span class="block text-[10px] font-black uppercase tracking-widest opacity-40 mb-1">${THEMES[k].label}</span>
+                    <span class="text-2xl font-black uppercase italic tracking-tighter text-white">Interface</span>
+                </button>
+            `).join('');
+        };
+
+        window.toggleSpiritModal = () => {
+            els.spiritModal.classList.toggle('hidden');
+            const t = THEMES[currentState.activeTheme];
+            document.getElementById('spirit-list').innerHTML = ["ANY", "Vodka", "Tequila", "Rum", "Whiskey", "Gin"].map(s => `
+                <button onclick="setSpirit('${s}')" class="w-full p-6 rounded-2xl border ${currentState.spiritFilter === s ? t.primary + ' text-black' : 'bg-white/5 text-white border-white/5'} active:scale-95 transition-all">
+                    <span class="font-black uppercase italic tracking-tighter text-xl">${s === 'ANY' ? 'Any Spirit' : s}</span>
+                </button>
+            `).join('');
+        };
+
+        window.setCategory = (cat) => { currentState.activeCategory = cat; renderApp(); };
+        window.setFlavor = (flav) => { currentState.flavorFilter = flav; renderApp(); };
+        window.setSpirit = (s) => { currentState.spiritFilter = s; els.spiritBtnText.textContent = s==='ANY'?'Any Spirit':s; els.spiritModal.classList.add('hidden'); renderApp(); };
+        window.setTheme = (k) => { currentState.activeTheme = k; els.themeModal.classList.add('hidden'); renderApp(); };
+        window.toggleStockFilter = () => { currentState.onlyInStock = !currentState.onlyInStock; renderApp(); };
+
+        window.handlePoolBallClick = (n) => {
+            if (n === 1) {
+                if (currentState.recipes.length > 0) {
+                    const random = currentState.recipes[Math.floor(Math.random() * currentState.recipes.length)];
+                    openRecipe(random.id);
+                }
+            }
+            if (n === 5) toggleAdminModal();
+            if (n === 7) toggleSyncModal();
+            if (n === 9) {
+                currentState.activeCategory = 'ALL'; currentState.flavorFilter = 'ANY'; currentState.spiritFilter = 'ANY';
+                currentState.searchQuery = ''; currentState.onlyInStock = false; els.searchInput.value = '';
+                els.searchPlaceholder.style.opacity = 1; renderApp();
+            }
+        };
+
+        window.saveSingleRecipe = async () => {
+            if (!currentState.user) return;
+            const name = document.getElementById('admin-name').value;
+            const cat = document.getElementById('admin-category').value;
+            const flavor = document.getElementById('admin-flavor').value;
+            const ingString = document.getElementById('admin-ingredients').value;
+            try {
+                const ingredients = JSON.parse(ingString);
+                if (!name) return;
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'recipes'), { name, category: cat, flavor, ingredients });
+                toggleAdminModal();
+                document.getElementById('admin-name').value = '';
+                document.getElementById('admin-ingredients').value = '';
+            } catch (e) { console.error(e); }
+        };
+
+        window.setSyncMode = (mode) => { 
+            currentState.syncMode = mode; 
+            els.modeUpload.className = mode === 'upload' ? 'py-3 bg-[#00ffbc] text-black font-black text-[10px] rounded-xl border-2 border-[#00ffbc] uppercase italic' : 'py-3 bg-white/5 text-white/40 font-black text-[10px] rounded-xl border-2 border-transparent uppercase italic';
+            els.modeAdd.className = mode === 'add' ? 'py-3 bg-[#00ffbc] text-black font-black text-[10px] rounded-xl border-2 border-[#00ffbc] uppercase italic' : 'py-3 bg-white/5 text-white/40 font-black text-[10px] rounded-xl border-2 border-transparent uppercase italic';
+        };
+
+        window.performCloudSync = async () => {
+            if (!currentState.user) return;
+            const input = els.syncInput.value.trim();
+            try {
+                const data = JSON.parse(input);
+                const batch = writeBatch(db);
+                if (currentState.syncMode === 'upload') {
+                    const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'recipes'));
+                    snap.docs.forEach(d => batch.delete(d.ref));
+                }
+                data.forEach((r, i) => {
+                    const id = r.id || `r_${Date.now()}_${i}`;
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'recipes', id);
+                    batch.set(ref, r);
+                });
+                await batch.commit();
+                toggleSyncModal();
+                els.syncInput.value = "";
+            } catch (e) { alert("Invalid JSON format. Ensure it is an Array of Objects."); }
+        };
+
+        window.confirmWipe = () => els.confirmModal.classList.remove('hidden');
+        window.closeConfirm = () => els.confirmModal.classList.add('hidden');
+        window.executeWipe = async () => {
+            if (!currentState.user) return;
+            const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'recipes'));
+            const batch = writeBatch(db);
+            snap.docs.forEach(d => batch.delete(d.ref));
+            await batch.commit();
+            closeConfirm();
+            toggleSyncModal();
+        };
+
+        function renderApp() {
+            const t = THEMES[currentState.activeTheme];
+            document.body.className = `${t.bg} min-h-screen flex flex-col transition-colors duration-500`;
+            els.header.className = `${t.headerBg} p-4 pt-5 sticky top-0 z-50 rounded-b-[2rem] border-b border-black/20 shadow-2xl transition-colors duration-500`;
+            els.brandLabel.textContent = t.label;
+            els.brandLabel.className = `text-2xl font-black italic uppercase tracking-tighter leading-none ${t.drinkName}`;
+            els.brandSub.className = `${t.text} font-black tracking-[0.3em] text-[9px] uppercase opacity-70`;
+            els.themeBtn.className = `px-3 py-1 rounded-xl bg-white/5 border border-white/5 active:scale-95 transition-all text-[10px] btn-font ${t.text}`;
+            els.spiritBtn.className = `w-full py-3 px-6 rounded-2xl flex items-center justify-center border transition-all active:scale-95 shadow-lg gap-3 ${t.primary} text-black`;
+            els.stockToggleText.textContent = currentState.onlyInStock ? "Showing Only In-Stock" : "Showing All Formulas";
+            
+            els.categoryContainer.innerHTML = ['ALL', 'Shooter', 'Short', 'Tall'].map(cat => `<button onclick="setCategory('${cat}')" class="flex-1 py-1.5 rounded-xl text-[10px] btn-font border border-white/5 transition-all ${currentState.activeCategory === cat ? t.pillActive : 'bg-white/5 text-white/40'}">${cat}</button>`).join('');
+            els.flavorContainer.innerHTML = ["ANY", "Sweet", "Spicy", "Tangy"].map(flav => `<button onclick="setFlavor('${flav}')" class="whitespace-nowrap px-4 py-1.5 rounded-xl text-[9px] btn-font border border-white/5 transition-all flex-shrink-0 ${currentState.flavorFilter === flav ? t.pillActive : 'bg-white/5 text-white/30'}">${flav}</button>`).join('');
+            
+            const ballColors = ["bg-yellow-400", "bg-blue-600", "bg-red-600", "bg-purple-600", "bg-orange-500", "bg-green-600", "bg-[#800020]", "bg-zinc-900", "bg-yellow-400 border-2 border-white"];
+            els.poolBallContainer.innerHTML = ballColors.map((color, i) => `<div onclick="handlePoolBallClick(${i+1})" class="w-8 h-8 rounded-full ${color} flex items-center justify-center shadow-lg border border-black/20 transition-all active:scale-90 cursor-pointer flex-shrink-0"><div class="w-4 h-4 rounded-full bg-white flex items-center justify-center shadow-inner"><span class="text-[9px] font-black text-black">${i+1}</span></div></div>`).join('');
+
+            let list = [...currentState.recipes];
+            if (currentState.onlyInStock) list = list.filter(r => r.ingredients.every(ing => IN_STOCK.some(item => ing.item.toLowerCase().includes(item.toLowerCase()))));
+            if (currentState.searchQuery) list = list.filter(r => r.name?.toLowerCase().includes(currentState.searchQuery.toLowerCase()));
+            if (currentState.activeCategory !== 'ALL') list = list.filter(r => r.category === currentState.activeCategory);
+            if (currentState.flavorFilter !== 'ANY') list = list.filter(r => r.flavor === currentState.flavorFilter);
+            if (currentState.spiritFilter !== 'ANY') list = list.filter(r => r.ingredients.some(ing => ing.item.toLowerCase().includes(currentState.spiritFilter.toLowerCase())));
+            
+            list.sort((a, b) => a.name.localeCompare(b.name));
+
+            els.recipeGrid.innerHTML = list.map(r => `
+                <div onclick="openRecipe('${r.id}')" class="relative p-5 py-7 rounded-[2rem] border bg-white/5 border-white/5 flex flex-col items-center justify-center active:scale-[0.98] transition-all cursor-pointer">
+                    <span class="font-black uppercase italic tracking-tighter text-lg text-center mb-2 ${t.drinkName}">${r.name}</span>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-[10px] btn-font px-2 py-1 rounded-md border border-white/5 bg-white/5 text-white/40">${r.flavor}</span>
+                        <span class="text-[10px] btn-font ${t.text} opacity-80">${r.category}</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="py-20 text-center opacity-40 btn-font text-xs uppercase tracking-widest text-white">No Logic Matches</div>';
+            
+            lucide.createIcons();
+        }
+
+        window.openRecipe = (id) => {
+            const r = currentState.recipes.find(r => r.id === id);
+            if(!r) return;
+            const t = THEMES[currentState.activeTheme];
+            
+            els.recipeCard.innerHTML = `
+                <div class="p-8 pb-4 flex justify-between items-center">
+                    <div class="flex-1">
+                        <span class="text-[11px] font-black uppercase tracking-[0.2em] ${t.text}">${r.category}</span>
+                        <h2 class="text-3xl font-black italic uppercase tracking-tighter leading-none ${t.drinkName}">${r.name}</h2>
+                    </div>
+                    <button onclick="closeRecipe()" class="p-3 bg-white/5 rounded-2xl">
+                        <i data-lucide="x" class="text-white w-7 h-7"></i>
+                    </button>
+                </div>
+
+                <div class="px-8 mb-4">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-yellow-400/10 border border-yellow-400/20 rounded-xl">
+                        <i data-lucide="info" class="w-[14px] text-yellow-400"></i>
+                        <span class="text-[10px] font-black uppercase text-yellow-400/80 italic tracking-tighter">Alabama Law: 1.25oz Max Spirit Limit</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto px-8 py-4 space-y-0 pb-24 no-scrollbar">
+                    ${r.ingredients.map(ing => {
+                        const isSpirit = SPIRIT_TYPES.some(s => ing.item.toLowerCase().includes(s.toLowerCase()));
+                        const cadenceText = getCadence(ing.count);
+                        
+                        return `
+                        <div class="flex flex-col py-5 cadence-row">
+                            <div class="flex justify-between items-center w-full">
+                                <span class="font-black uppercase italic tracking-tight text-white text-xl">${ing.item}</span>
+                                <span class="text-2xl font-black italic ${t.text}">${ing.count} oz</span>
+                            </div>
+                            ${isSpirit && cadenceText ? `
+                            <div class="spirit-cadence-bubble">
+                                <i data-lucide="music" class="w-3 h-3 ${t.text}"></i>
+                                <span class="text-[9px] font-black uppercase italic tracking-wider text-white/80">Rhythm: ${cadenceText}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    `}).join('')}
+                    
+                    <div class="mt-8 p-6 bg-black/40 rounded-[2rem] border border-white/5 flex items-center gap-4">
+                        <i data-lucide="timer" class="w-6 h-6 ${t.text}"></i>
+                        <span class="text-sm font-black uppercase text-white/90 italic tracking-tight">Count beats out loud to pour accurately</span>
+                    </div>
+                </div>
+            `;
+            els.recipeModal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+        
+        window.closeRecipe = () => els.recipeModal.classList.add('hidden');
+
+        els.searchInput.addEventListener('input', (e) => {
+            currentState.searchQuery = e.target.value;
+            els.searchPlaceholder.style.opacity = currentState.searchQuery ? 0 : 1;
+            renderApp();
+        });
+
+        async function initAuth() {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+            else await signInAnonymously(auth);
+            
+            onAuthStateChanged(auth, async (user) => {
+                currentState.user = user;
+                if (user) {
+                    onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'recipes'), async (snap) => {
+                        if (snap.empty) {
+                            // Automatically seed database with STARTER_KIT if empty
+                            const batch = writeBatch(db);
+                            STARTER_KIT.forEach((r, i) => {
+                                const id = `seed_${i}`;
+                                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'recipes', id);
+                                batch.set(ref, r);
+                            });
+                            await batch.commit();
+                        } else {
+                            currentState.recipes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+                            renderApp();
+                        }
+                    }, (err) => console.error("Cloud Error", err));
+                }
+            });
+        }
+
+        initAuth();
+        renderApp();
+    </script>
+</body>
+</html>
